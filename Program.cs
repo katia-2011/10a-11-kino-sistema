@@ -28,6 +28,7 @@ class Program
             Console.WriteLine("=== Кино система ===");
             Console.WriteLine("1. Покажи всички филми");
             Console.WriteLine("2. Добави филм");
+            Console.WriteLine("3. Изтрий филм");
             Console.WriteLine("4. Покажи всички прожекции");
             Console.WriteLine("5. Добави прожекция");
             Console.WriteLine("6. Изтрий прожекция");
@@ -39,6 +40,7 @@ class Program
             {
                 case "1": ShowAllFilms(); break;
                 case "2": AddFilm(); break;
+                case "3": DeleteFilm(); break;
                 case "4": ShowAllProjections(); break;
                 case "5": AddProjection(); break;
                 case "6": DeleteProjection(); break;
@@ -111,6 +113,42 @@ class Program
         filmDurations.Add(duration);
         filmGenres.Add(genre);
         Console.WriteLine("Филмът е добавен.");
+    }
+
+    static void DeleteFilm()
+    {
+        if (filmTitles.Count == 0)
+        {
+            Console.WriteLine("Няма филми за изтриване.");
+            return;
+        }
+        ShowAllFilms();
+        Console.Write("Номер на филм за изтриване: ");
+        if (!int.TryParse(Console.ReadLine(), out int n) || n < 1 || n > filmTitles.Count)
+        {
+            Console.WriteLine("Няма такъв номер.");
+            return;
+        }
+
+        string title = filmTitles[n - 1];
+
+        // Първо събираме кодовете, после ги трием (не може да се трие докато обхождаме речника)
+        List<string> codesToDelete = new List<string>();
+        foreach (var pair in projectionFilms)
+        {
+            if (pair.Value == title)
+                codesToDelete.Add(pair.Key);
+        }
+        foreach (string code in codesToDelete)
+        {
+            projectionFilms.Remove(code);
+            projectionTimes.Remove(code);
+        }
+
+        filmTitles.RemoveAt(n - 1);
+        filmDurations.RemoveAt(n - 1);
+        filmGenres.RemoveAt(n - 1);
+        Console.WriteLine($"Филмът „{title}“ е изтрит заедно с {codesToDelete.Count} прожекции.");
     }
 
     // Връща индекса на филма или -1, ако го няма
