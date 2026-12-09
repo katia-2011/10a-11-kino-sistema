@@ -32,6 +32,7 @@ class Program
             Console.WriteLine("4. Покажи всички прожекции");
             Console.WriteLine("5. Добави прожекция");
             Console.WriteLine("6. Изтрий прожекция");
+            Console.WriteLine("7. Търси филми по жанр");
             Console.WriteLine("0. Изход");
             Console.Write("Избор: ");
             string choice = Console.ReadLine();
@@ -44,6 +45,7 @@ class Program
                 case "4": ShowAllProjections(); break;
                 case "5": AddProjection(); break;
                 case "6": DeleteProjection(); break;
+                case "7": SearchFilmsByGenre(); break;
                 case "0": return;
                 default: Console.WriteLine("Невалиден избор."); break;
             }
@@ -149,6 +151,23 @@ class Program
         filmDurations.RemoveAt(n - 1);
         filmGenres.RemoveAt(n - 1);
         Console.WriteLine($"Филмът „{title}“ е изтрит заедно с {codesToDelete.Count} прожекции.");
+    }
+
+    static void SearchFilmsByGenre()
+    {
+        Console.Write("Жанр: ");
+        string genre = Console.ReadLine().Trim();
+        bool found = false;
+        for (int i = 0; i < filmTitles.Count; i++)
+        {
+            if (filmGenres[i].Equals(genre, StringComparison.OrdinalIgnoreCase))
+            {
+                Console.WriteLine($"- {filmTitles[i]} – {filmDurations[i]} мин.");
+                found = true;
+            }
+        }
+        if (!found)
+            Console.WriteLine("Няма филми от този жанр.");
     }
 
     // Връща индекса на филма или -1, ако го няма
