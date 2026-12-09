@@ -30,6 +30,7 @@ class Program
             Console.WriteLine("2. Добави филм");
             Console.WriteLine("4. Покажи всички прожекции");
             Console.WriteLine("5. Добави прожекция");
+            Console.WriteLine("6. Изтрий прожекция");
             Console.WriteLine("0. Изход");
             Console.Write("Избор: ");
             string choice = Console.ReadLine();
@@ -40,6 +41,7 @@ class Program
                 case "2": AddFilm(); break;
                 case "4": ShowAllProjections(); break;
                 case "5": AddProjection(); break;
+                case "6": DeleteProjection(); break;
                 case "0": return;
                 default: Console.WriteLine("Невалиден избор."); break;
             }
@@ -162,6 +164,26 @@ class Program
         Console.WriteLine($"Прожекцията е добавена с код {code}.");
     }
 
+    static void DeleteProjection()
+    {
+        if (projectionFilms.Count == 0)
+        {
+            Console.WriteLine("Няма прожекции за изтриване.");
+            return;
+        }
+        ShowAllProjections();
+        Console.Write("Код на прожекция (например П1): ");
+        string code = NormalizeCode(Console.ReadLine());
+        if (!projectionFilms.ContainsKey(code))
+        {
+            Console.WriteLine("Няма прожекция с такъв код.");
+            return;
+        }
+        projectionFilms.Remove(code);
+        projectionTimes.Remove(code);
+        Console.WriteLine("Прожекцията е изтрита.");
+    }
+
     // Създава прожекция с нов уникален код и го връща
     static string AddProjectionToData(string title, string time)
     {
@@ -170,6 +192,15 @@ class Program
         projectionFilms.Add(code, title);
         projectionTimes.Add(code, time);
         return code;
+    }
+
+    // Приема "п3", "P3" (латиница) или само "3" и връща "П3"
+    static string NormalizeCode(string input)
+    {
+        string code = input.Trim().ToUpper();
+        if (code.StartsWith("П") || code.StartsWith("P"))
+            code = code.Substring(1);
+        return "П" + code;
     }
 
     // Проверява дали часът е във формат ЧЧ:ММ
