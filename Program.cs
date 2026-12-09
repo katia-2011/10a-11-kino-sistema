@@ -29,6 +29,7 @@ class Program
             Console.WriteLine("1. Покажи всички филми");
             Console.WriteLine("2. Добави филм");
             Console.WriteLine("4. Покажи всички прожекции");
+            Console.WriteLine("5. Добави прожекция");
             Console.WriteLine("0. Изход");
             Console.Write("Избор: ");
             string choice = Console.ReadLine();
@@ -38,6 +39,7 @@ class Program
                 case "1": ShowAllFilms(); break;
                 case "2": AddFilm(); break;
                 case "4": ShowAllProjections(); break;
+                case "5": AddProjection(); break;
                 case "0": return;
                 default: Console.WriteLine("Невалиден избор."); break;
             }
@@ -133,6 +135,33 @@ class Program
             Console.WriteLine($"{pair.Key}: {pair.Value} от {projectionTimes[pair.Key]} ч.");
     }
 
+    static void AddProjection()
+    {
+        if (filmTitles.Count == 0)
+        {
+            Console.WriteLine("Няма филми. Първо добавете филм.");
+            return;
+        }
+        ShowAllFilms();
+        Console.Write("Номер на филм: ");
+        if (!int.TryParse(Console.ReadLine(), out int n) || n < 1 || n > filmTitles.Count)
+        {
+            Console.WriteLine("Няма такъв филм.");
+            return;
+        }
+
+        Console.Write("Час (например 18:30): ");
+        string time = Console.ReadLine().Trim();
+        if (!IsValidTime(time))
+        {
+            Console.WriteLine("Невалиден час.");
+            return;
+        }
+
+        string code = AddProjectionToData(filmTitles[n - 1], time);
+        Console.WriteLine($"Прожекцията е добавена с код {code}.");
+    }
+
     // Създава прожекция с нов уникален код и го връща
     static string AddProjectionToData(string title, string time)
     {
@@ -141,5 +170,16 @@ class Program
         projectionFilms.Add(code, title);
         projectionTimes.Add(code, time);
         return code;
+    }
+
+    // Проверява дали часът е във формат ЧЧ:ММ
+    static bool IsValidTime(string time)
+    {
+        string[] parts = time.Split(':');
+        if (parts.Length != 2)
+            return false;
+        if (!int.TryParse(parts[0], out int hours) || !int.TryParse(parts[1], out int minutes))
+            return false;
+        return hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59 && parts[1].Length == 2;
     }
 }
